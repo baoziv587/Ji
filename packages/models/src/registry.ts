@@ -4,6 +4,7 @@
 import type { CredentialStore, Provider } from '@earendil-works/pi-ai'
 import { InMemoryCredentialStore } from '@earendil-works/pi-ai'
 import { builtinModels } from '@earendil-works/pi-ai/providers/all'
+import { withUltrafast } from './ultrafast.ts'
 
 /** The store in use. The collection holds the switch below, so the store can change after it is built. */
 let credentials: CredentialStore = new InMemoryCredentialStore()
@@ -20,6 +21,11 @@ const switchable: CredentialStore = {
  * methods (models.getProvider(id).auth). Plugins reach pi-ai through it, so an upgrade touches this package alone.
  */
 export const models = builtinModels({ credentials: switchable })
+
+const openrouter = models.getProvider('openrouter')
+if (openrouter !== undefined) {
+  models.setProvider(withUltrafast(openrouter))
+}
 
 /**
  * Adds a provider of your own, a local server or a scripted one for tests say; its models then work like the

@@ -363,7 +363,7 @@ describe('ctx.complete (§5)', () => {
 
     // Assert
     expect(summary.usage).toEqual(billed(events))
-    expect(summary.usage.input).toBeGreaterThan(usageOf(await r.state).input)
+    expect(summary.usage.output).toBeGreaterThan(usageOf(await r.state).output)
   })
 
   it('should let fallback in the request chain retry it, closing the failed attempt with model_error', async () => {
@@ -492,7 +492,7 @@ describe('ctx.complete (§5)', () => {
       // Assert
       const summary = end?.type === 'run_end' ? end.summary : undefined
       expect(summary?.turns).toBe(0)
-      expect(summary?.usage.input).toBeGreaterThan(0)
+      expect(summary?.usage.output).toBeGreaterThan(0)
     }
   })
 })

@@ -6,15 +6,14 @@ import type {
   Model,
   ModelThinkingLevel,
   SimpleStreamOptions,
-  Static,
   Tool,
   ToolCall,
   ToolResultMessage,
-  TSchema,
   Usage,
 } from '@earendil-works/pi-ai'
 import type { Agent as KernelAgent, Stream } from '@ji.dev/kernel'
 import type { ModelRef } from '@ji.dev/models'
+import type { Static, TSchema } from 'typebox'
 import type { RunError } from './errors.ts'
 
 /** `plugins` is keyed by plugin name. */

@@ -539,7 +539,7 @@ describe('run records and stats', () => {
       echo: { calls: 1, errors: 0 },
       fail: { calls: 1, errors: 1 },
     })
-    expect(summary.usage.input).toBeGreaterThan(0)
+    expect(summary.usage.output).toBeGreaterThan(0)
     expect(summary.usage).toEqual(usageOf(await r.state))
   })
 

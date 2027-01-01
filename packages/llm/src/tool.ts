@@ -1,4 +1,5 @@
-import type { JsonValue, ToolCall, ToolResultMessage, TSchema } from '@earendil-works/pi-ai'
+import type { JsonValue, ToolCall, ToolResultMessage } from '@earendil-works/pi-ai'
+import type { TSchema } from 'typebox'
 import type { AgentTool, ToolRunner } from './types.ts'
 import { validateToolCall } from '@earendil-works/pi-ai'
 import { mapYield } from '@ji.dev/kernel'

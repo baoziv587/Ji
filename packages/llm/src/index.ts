@@ -60,7 +60,6 @@ export type {
   When,
 } from './types.ts'
 // What writing an agent needs from pi-ai, so tools, events and models come from one import
-export { Type } from '@earendil-works/pi-ai'
 export type {
   Api,
   AssistantMessage,
@@ -78,11 +77,9 @@ export type {
   Provider,
   ToolCall,
   ToolResultMessage,
-  TSchema,
   Usage,
 } from '@earendil-works/pi-ai'
 export type { Stream } from '@ji.dev/kernel'
-
 // The model catalog lives in @ji.dev/models, below this package and @ji.dev/testing; an agent reaches it from here too
 export {
   type Endpoint,
@@ -104,3 +101,5 @@ export {
   UnsupportedThinkingError,
   useCredentialStore,
 } from '@ji.dev/models'
+
+export { type TSchema, Type } from 'typebox'
