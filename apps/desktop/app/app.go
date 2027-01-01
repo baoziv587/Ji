@@ -1,4 +1,4 @@
-// Package app is the window of Ji Agent: the coding agent's sessions,
+// Package app is the window of Ji: the coding agent's sessions,
 // read from its HTTP service and drawn with MyGo's native UI.
 package app
 
@@ -34,6 +34,9 @@ type App struct {
 	// ChooseFiles asks for files to attach to a message: none when the
 	// person cancels. Nil leaves attaching out, but for dropping them.
 	ChooseFiles func() ([]string, error)
+	// PasteDir is where a picture pasted in the input is written; "" leaves
+	// pasting pictures out.
+	PasteDir string
 	// Quit ends the app, as /exit does in the terminal. Nil leaves /exit to
 	// the service, which says there is nothing to quit.
 	Quit func()

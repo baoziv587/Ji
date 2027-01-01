@@ -22,6 +22,7 @@ import type { Command, Say } from '../agent/commands.ts'
 import type { Unfinished } from '../agent/conversation.ts'
 import type { Feature } from '../features/feature.ts'
 import type { Mode, Permissions } from '../features/permissions.ts'
+import type { Picture } from './attachments.ts'
 import type { CommandView, LiveEvent, Outcome, ServiceEvent, ServiceState, Unnumbered, Usage } from './events.ts'
 import type { History } from './history.ts'
 import { choices } from '@ji.dev/plugin-choices'
@@ -175,10 +176,15 @@ export class AgentService {
   }
 
   /**
-   * Whether the message started a reply or steers the one in progress; `files` are attached to it by their paths.
+   * Whether the message started a reply or steers the one in progress; `files` are attached to it by their paths, and
+   * `smaller` has what the model is shown of the pictures among them that the client made smaller.
    * Throws when the model has no key, or a file is not there.
    */
-  async send(text: string, files: readonly string[] = []): Promise<'started' | 'steered'> {
+  async send(
+    text: string,
+    files: readonly string[] = [],
+    smaller?: ReadonlyMap<string, Picture>,
+  ): Promise<'started' | 'steered'> {
     const { model } = this.conversation.agent
     if (!(await model.hasKey())) {
       throw new Error(
@@ -186,7 +192,7 @@ export class AgentService {
       )
     }
 
-    const attached = await readAttachments(files, model.input.includes('image'))
+    const attached = await readAttachments(files, model.input.includes('image'), smaller)
     const run = this.conversation.send(messageWith(text, attached))
     this.emitState()
 

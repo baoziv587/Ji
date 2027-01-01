@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 /** apps/desktop, next to this package. */
 const SOURCE = fileURLToPath(new URL('../../desktop/', import.meta.url))
 
-const APP_NAME = 'Ji Agent.app'
+const APP_NAME = 'Ji.app'
 
 const LOG = join(homedir(), '.ji', 'desktop.log')
 
@@ -26,7 +26,7 @@ export function openInDesktop(folder: string): void {
     mkdirSync(join(homedir(), '.ji'), { recursive: true })
     const out = openSync(LOG, 'a')
     spawn('go', ['run', '.', root], { cwd: SOURCE, env, detached: true, stdio: ['ignore', out, out] }).unref()
-    process.stdout.write(`Opening ${root} in Ji Agent, from its source (log: ${LOG})\n`)
+    process.stdout.write(`Opening ${root} in Ji, from its source (log: ${LOG})\n`)
     return
   }
 
@@ -36,7 +36,7 @@ export function openInDesktop(folder: string): void {
   }
   // -n starts one more, which hands the folder to the window open, if any, and quits
   spawn('open', ['-n', '-a', app, '--args', root], { env, detached: true, stdio: 'ignore' }).unref()
-  process.stdout.write(`Opening ${root} in Ji Agent\n`)
+  process.stdout.write(`Opening ${root} in Ji\n`)
 }
 
 /** The folder as the terminal names the one it works in: absolute, its links resolved. */

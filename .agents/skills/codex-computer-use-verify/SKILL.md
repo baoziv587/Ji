@@ -1,6 +1,6 @@
 ---
 name: codex-computer-use-verify
-description: 通过 Codex 桌面版的 app-server 控制 socket，把真机 GUI 验证交给 Codex：它用 Computer Use 操作打包好的原生应用（看窗口、点按钮、按键、截图），逐步汇报 PASS/FAIL。用于需要在真实电脑上验证桌面应用（如 apps/desktop 的 Ji Agent），而当前终端没有屏幕录制或辅助功能权限、离屏截图不够用的时候。
+description: 通过 Codex 桌面版的 app-server 控制 socket，把真机 GUI 验证交给 Codex：它用 Computer Use 操作打包好的原生应用（看窗口、点按钮、按键、截图），逐步汇报 PASS/FAIL。用于需要在真实电脑上验证桌面应用（如 apps/desktop 的 Ji），而当前终端没有屏幕录制或辅助功能权限、离屏截图不够用的时候。
 ---
 
 # 让 Codex 做 Computer Use 验证
@@ -14,7 +14,7 @@ Claude Code 所在的终端截不了真实窗口。Codex 桌面版有 Computer U
 ```sh
 S=<scratchpad>   # 报告、prompt、日志都放在这里
 node .agents/skills/codex-computer-use-verify/scripts/codex-verify.mjs $S/prompt.txt \
-  --app "Ji Agent,dev.ji.agent" --out $S/report.txt > $S/run.log 2>&1
+  --app "Ji,dev.ji.agent" --out $S/report.txt > $S/run.log 2>&1
 tail -c 4000 $S/run.log   # 最后一条 [agent] 就是汇总表
 ```
 

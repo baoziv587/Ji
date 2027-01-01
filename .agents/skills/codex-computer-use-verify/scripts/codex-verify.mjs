@@ -3,7 +3,7 @@
 // Computer Use and reports. The thread is read-only; of the approvals Codex asks for, only Computer Use's access to the
 // apps named with --app is granted, every other is declined.
 //
-//   node codex-verify.mjs <prompt-file> --app "Ji Agent,dev.ji.agent" [--out report.txt] [--cwd dir] [--minutes 6]
+//   node codex-verify.mjs <prompt-file> --app "Ji,dev.ji.agent" [--out report.txt] [--cwd dir] [--minutes 6]
 //
 // Prints Codex's steps as they complete (screenshots left out) and writes them to --out; exits 0 when the turn
 // completes, 1 on a connection error, 2 on timeout.

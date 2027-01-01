@@ -12,7 +12,7 @@ Developers who hand coding tasks to Ji's coding agent and follow its work: readi
 
 ## Product Purpose
 
-Ji Agent is the desktop window for the coding agent in `apps/coding-agent`. It starts or connects to the agent's HTTP service, lists sessions grouped by project folder, streams each reply (text, thinking, tool calls, notices), and lets the user approve, answer, steer, stop, switch mode, and run slash commands. Success: the user can tell at a glance which session needs them and act without reading every line.
+Ji is the desktop window for the coding agent in `apps/coding-agent`. It starts or connects to the agent's HTTP service, lists sessions grouped by project folder, streams each reply (text, thinking, tool calls, notices), and lets the user approve, answer, steer, stop, switch mode, and run slash commands. Success: the user can tell at a glance which session needs them and act without reading every line.
 
 ## Positioning
 
@@ -34,10 +34,10 @@ The same small agent as the terminal (`apps/coding-agent`), with the terminal's 
 
 ## Brand Commitments
 
-- Name: Ji Agent (JI, 极, "the utmost").
+- Name: Ji (JI, 极, "the utmost").
 - The window uses its own brand color, fixed across systems, with a light and a dark set; it does not follow the macOS accent color. (Confirmed.)
 - The current visual style may be replaced; shadcn/ui stays as the basis for control behavior. (Confirmed.)
-- `resources/icon.png` (blue-to-violet gradient tile with a ring) exists; whether it is a committed brand mark is undecided.
+- `resources/icon.png` is the website's JI mark: the rubbing-paper logo (`apps/website/public/logos/paper.svg`) on a heavy-ink tile with a faint paper edge, 824px of 1024 as macOS draws icons.
 
 ## Evidence on Hand
 

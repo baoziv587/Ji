@@ -31,6 +31,7 @@ type fakeAgent struct {
 	createdOn []string
 	sent      map[string][]string
 	files     []string
+	images    map[string]agent.Image
 	commands  map[string][]string
 	answers   map[string][][]string
 	archived  []string
@@ -127,7 +128,14 @@ func (f *fakeAgent) State(
 ) (agent.State, error) {
 	return agent.State{}, nil
 }
-func (f *fakeAgent) Send(_ context.Context, id, text string, files []string) (string, error) {
+
+func (f *fakeAgent) Send(
+	_ context.Context,
+	id, text string,
+	files []string,
+	images map[string]agent.Image,
+) (string, error) {
+	f.images = images
 	f.sent[id] = append(f.sent[id], text)
 	f.files = append(f.files, files...)
 	return "started", nil

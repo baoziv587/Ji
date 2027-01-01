@@ -40,8 +40,10 @@
 //   GET  /api/sessions/:id/events                   its events: those after Last-Event-ID (or ?after=n), then each as
 //                                                   it happens; with ?run=1, each run event besides, whole, as
 //                                                   {type: 'run', event} with no id, for a client that draws the run
-//   POST /api/sessions/:id/messages   {text, files?} starts a reply, or steers the one in progress; files are paths,
-//                                                   named to the model, the pictures among them shown to one that sees
+//   POST /api/sessions/:id/messages   {text, files?, images?} starts a reply, or steers the one in progress; files are
+//                                                   paths, named to the model, the pictures among them shown to one
+//                                                   that sees: as images has them by path, {data, mimeType} with the
+//                                                   data in base64, or else as the file is
 //   POST /api/sessions/:id/commands   {line}        runs the command the line names, as the terminal does: {result:
 //                                                   'ran'}, or a skill's sent as a message ('started' | 'steered')
 //   POST /api/sessions/:id/questions/:q  {answers: string[][]} | {dismissed: true}
@@ -59,6 +61,7 @@
 import type { Reply } from '@ji.dev/plugin-choices'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import type { Mode } from '../features/permissions.ts'
+import type { Picture } from './attachments.ts'
 import type { LiveEvent, ServiceEvent } from './events.ts'
 import type { EndpointInput } from './providers.ts'
 import type { AgentService } from './service.ts'
@@ -71,6 +74,7 @@ import { models } from '@ji.dev/llm'
 import { DISMISSED } from '@ji.dev/plugin-choices'
 import { errorMessage } from '@ji.dev/utils'
 import { MODES } from '../features/permissions.ts'
+import { isPicture } from './attachments.ts'
 import {
   dropEndpoint,
   forgetKey,
@@ -87,6 +91,9 @@ const HEARTBEAT_MS = 15_000
 
 /** The most a request body may hold: a message is text, not a file. */
 const MAX_BODY = 1_000_000
+
+/** A message's may hold the pictures a client made smaller too. */
+const MAX_MESSAGE_BODY = 50_000_000
 
 export interface AgentHttpOptions {
   hub: SessionHub
@@ -198,7 +205,7 @@ async function route(
     throw noRoute()
   }
 
-  const body = await RequestBody.read(req)
+  const body = await RequestBody.read(req, action === 'messages' ? MAX_MESSAGE_BODY : MAX_BODY)
   if (action === 'archive') {
     return sendJson(res, 200, hub.archive(sessionId, body.get('archived') !== false))
   }
@@ -214,7 +221,7 @@ async function route(
       if (text === '' && files.length === 0) {
         throw new HttpError(400, 'the message is empty')
       }
-      return sendJson(res, 200, { result: await service.send(text, files) })
+      return sendJson(res, 200, { result: await service.send(text, files, body.pictures('images')) })
     }
     case 'commands':
       return sendJson(res, 200, { result: await service.command(body.string('line').trim()) })
@@ -416,12 +423,12 @@ class RequestBody {
     this.fields = fields
   }
 
-  static async read(req: IncomingMessage): Promise<RequestBody> {
+  static async read(req: IncomingMessage, limit = MAX_BODY): Promise<RequestBody> {
     let size = 0
     const chunks: Buffer[] = []
     for await (const chunk of req) {
       size += (chunk as Buffer).length
-      if (size > MAX_BODY) {
+      if (size > limit) {
         throw new HttpError(413, 'the request body is too large')
       }
       chunks.push(chunk as Buffer)
@@ -444,6 +451,22 @@ class RequestBody {
 
   get(name: string): unknown {
     return this.fields[name]
+  }
+
+  /** The pictures of a field that has them by path. */
+  pictures(name: string): Map<string, Picture> {
+    const value = this.fields[name] ?? {}
+    if (!isRecord(value)) {
+      throw new HttpError(400, `${name} is not an object`)
+    }
+    return new Map(
+      Object.entries(value).map(([path, picture]) => {
+        if (!isRecord(picture) || !isPicture(picture)) {
+          throw new HttpError(400, `the picture of ${path} is not one a model takes`)
+        }
+        return [path, { data: picture.data, mimeType: picture.mimeType }]
+      }),
+    )
   }
 
   string(name: string): string {

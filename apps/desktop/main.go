@@ -1,4 +1,4 @@
-// Ji Agent: a native window for the coding agent's sessions. The agent runs
+// Ji: a native window for the coding agent's sessions. The agent runs
 // as an HTTP service (apps/coding-agent/src/server.ts) that keeps each session
 // in a JSONL log; this app starts it, or connects to one already running, and
 // draws the sessions with MyGo's native UI (package app).
@@ -15,7 +15,7 @@
 //	go run . -onboarding                     # installs Node.js as if there were none
 //	                                         # (pnpm desktop:onboarding)
 //
-// The service runs on Node.js: Ji Agent's own once installed, else the
+// The service runs on Node.js: Ji's own once installed, else the
 // system's when new enough. With neither, the window offers to install Ji
 // Agent's own (package nodejs) before it starts the service.
 //
@@ -35,6 +35,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -126,7 +127,7 @@ func main() {
 		return node
 	}
 	if *onboarding {
-		dir, err := os.MkdirTemp("", "ji-agent-onboarding-")
+		dir, err := os.MkdirTemp("", "ji-onboarding-")
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -209,6 +210,11 @@ func main() {
 					DestructiveButtons: []int{0},
 				})
 				return err == nil && r.Button == 0
+			}
+
+			if home, err := os.UserHomeDir(); err == nil {
+				a.PasteDir = filepath.Join(home, ".ji", "pasted")
+				go app.CleanPasted(a.PasteDir, time.Now().Add(-app.PastedFor))
 			}
 
 			a.ChooseFiles = func() ([]string, error) {
@@ -315,7 +321,7 @@ func main() {
 		}))
 
 		win = mygo.NewWindow(mygo.WindowOptions{
-			Title:     "Ji Agent",
+			Title:     "Ji",
 			Width:     1180,
 			Height:    780,
 			MinWidth:  720,
@@ -386,7 +392,7 @@ func configPath(name string) string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "Ji Agent", name)
+	return filepath.Join(dir, "Ji", name)
 }
 
 // readConfig reads the config file of that name into v, leaving v as it is

@@ -255,6 +255,13 @@ type Event struct {
 	Sections []HelpSection `json:"sections,omitempty"`
 }
 
+// Image is a picture as a model is shown it, its data in base64 on the
+// wire.
+type Image struct {
+	Data     []byte `json:"data"`
+	MIMEType string `json:"mimeType"`
+}
+
 // Agent is what the window needs of the service; a fake stands in for it in
 // the tests.
 type Agent interface {
@@ -277,8 +284,14 @@ type Agent interface {
 	State(ctx context.Context, id string) (State, error)
 	// Send starts a reply, or steers the one in progress: "started" or
 	// "steered". Files are attached by their paths: the agent reads them
-	// with its tools, and a model that takes images sees the pictures.
-	Send(ctx context.Context, id, text string, files []string) (string, error)
+	// with its tools, and a model that takes images sees the pictures, as
+	// images has them by path, or else as the file is.
+	Send(
+		ctx context.Context,
+		id, text string,
+		files []string,
+		images map[string]Image,
+	) (string, error)
 	// Command runs the command a line names, as the terminal does: "ran",
 	// or what Send says for a skill's, which goes to the model.
 	Command(ctx context.Context, id, line string) (string, error)

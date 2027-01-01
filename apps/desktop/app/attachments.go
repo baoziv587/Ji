@@ -1,23 +1,17 @@
 package app
 
-// The files attached to the next message, chosen or dropped on the
-// session: in the input, a picture as a thumbnail, any other file as the
+// The files attached to the next message, chosen, pasted or dropped on
+// the session: in the input, a picture as a thumbnail, any other file as the
 // mark of its kind and its name, each with a button that takes it off.
 
 import (
 	"fmt"
 	"image"
-	_ "image/gif"
-	_ "image/jpeg"
-	_ "image/png"
-	"io"
 	"os"
 	"path/filepath"
 	"slices"
 
 	"github.com/egoist/mygo/ui"
-	"golang.org/x/image/draw"
-	_ "golang.org/x/image/webp"
 
 	"desktop/format"
 	"desktop/ui/components"
@@ -31,14 +25,6 @@ const thumbSize = 56
 // Retina screen, which a photo of many megapixels is scaled down to once,
 // off the main thread, so that only that much stays in memory.
 const thumbPixels = 2 * thumbSize
-
-// maxThumbSource is the most pixels a picture is decoded from for its
-// thumbnail: decoding takes them all at once. A bigger one shows its mark.
-const maxThumbSource = 50_000_000
-
-// thumbSlots is how many pictures are decoded at once: each can take
-// hundreds of megabytes while it is, and many are dropped together.
-var thumbSlots = make(chan struct{}, 2)
 
 type attachment struct {
 	path string
@@ -66,8 +52,8 @@ func (a *App) attach(view *sessionView, paths ...string) {
 		view.files = append(view.files, attachment{path: path, size: -1})
 		a.async(func() {
 			info, err := os.Stat(path)
-			var thumb *image.RGBA
-			if err == nil && info.Mode().IsRegular() && canThumbnail(path) {
+			var thumb image.Image
+			if err == nil && info.Mode().IsRegular() && isPicture(path) {
 				thumb = thumbnail(path)
 			}
 			a.update(func() {
@@ -118,46 +104,6 @@ func (a *App) detach(view *sessionView, path string) {
 // fileIndex is where path is among the files attached, -1 when it is not.
 func fileIndex(files []attachment, path string) int {
 	return slices.IndexFunc(files, func(f attachment) bool { return f.path == path })
-}
-
-// canThumbnail is whether the file is a picture of a kind decoded above.
-func canThumbnail(path string) bool {
-	switch components.FileExt(path) {
-	case "PNG", "JPG", "JPEG", "GIF", "WEBP":
-		return true
-	}
-	return false
-}
-
-// thumbnail is the picture at path scaled down to cover thumbPixels
-// square, nil when it cannot be read or is too big to decode.
-func thumbnail(path string) *image.RGBA {
-	thumbSlots <- struct{}{}
-	defer func() { <-thumbSlots }()
-
-	f, err := os.Open(path)
-	if err != nil {
-		return nil
-	}
-	defer f.Close()
-	config, _, err := image.DecodeConfig(f)
-	if err != nil || config.Width*config.Height > maxThumbSource {
-		return nil
-	}
-	if _, err := f.Seek(0, io.SeekStart); err != nil {
-		return nil
-	}
-	src, _, err := image.Decode(f)
-	if err != nil {
-		return nil
-	}
-
-	b := src.Bounds()
-	scale := min(1, float64(thumbPixels)/float64(min(b.Dx(), b.Dy())))
-	w, h := max(1, int(float64(b.Dx())*scale)), max(1, int(float64(b.Dy())*scale))
-	dst := image.NewRGBA(image.Rect(0, 0, w, h))
-	draw.CatmullRom.Scale(dst, dst.Bounds(), src, b, draw.Src, nil)
-	return dst
 }
 
 // attachments is the files attached to the next message, over the text

@@ -14,7 +14,7 @@
     "agent-server": "pnpm --filter @ji.dev/coding-agent serve",
     "desktop": "cd apps/desktop && go run .",
     "desktop:onboarding": "cd apps/desktop && go run . -onboarding",
-    "desktop:bundle-agent": "rolldown apps/coding-agent/src/server.ts --platform node --format esm --cleanDir --dir apps/desktop/resources/agent-server",
+    "desktop:bundle-agent": "rolldown apps/coding-agent/src/server.ts --platform node --format esm --transform.define __filename:import.meta.filename --transform.define __dirname:import.meta.dirname --cleanDir --dir apps/desktop/resources/agent-server",
     "desktop:build": "pnpm desktop:bundle-agent && cd apps/desktop && go tool mygo build",
     "replay": "node apps/replay/src/cli.ts",
     "replay:shell": "node apps/replay/src/cli.ts shell",

@@ -1,5 +1,5 @@
 // Package nodejs finds the Node.js the agent's service runs on, and installs
-// one of Ji Agent's own when the computer has none new enough: an official
+// one of Ji's own when the computer has none new enough: an official
 // build from nodejs.org, checked against the checksum it is pinned to, kept
 // in the app's own directory, apart from any other Node.js.
 package nodejs
@@ -30,7 +30,7 @@ const MinMajor = 24
 // ErrMissing is what Find says when there is no Node.js new enough.
 var ErrMissing = fmt.Errorf("no Node.js %d or later", MinMajor)
 
-// Release is a build of Node.js that Ji Agent installs: where its archives
+// Release is a build of Node.js that Ji installs: where its archives
 // are, and the SHA-256 of each platform's, as SHASUMS256.txt lists them.
 type Release struct {
 	Version string
@@ -38,7 +38,7 @@ type Release struct {
 	Sums    map[string]string
 }
 
-// Pinned is the Node.js Ji Agent installs.
+// Pinned is the Node.js Ji installs.
 var Pinned = Release{
 	Version: "v24.21.0",
 	Base:    "https://nodejs.org/dist",
@@ -68,7 +68,7 @@ func (r Release) name() string { return "node-" + r.Version + "-" + platform() }
 func (r Release) archive() string { return r.name() + ".tar.gz" }
 func (r Release) url() string     { return r.Base + "/" + r.Version + "/" + r.archive() }
 
-// Runtime is Ji Agent's own Node.js, in Dir once installed.
+// Runtime is Ji's own Node.js, in Dir once installed.
 type Runtime struct {
 	Dir     string
 	Release Release
@@ -77,7 +77,7 @@ type Runtime struct {
 // Node is the executable of the runtime, which exists once it is installed.
 func (rt Runtime) Node() string { return filepath.Join(rt.Dir, rt.Release.name(), "bin", "node") }
 
-// Find returns the Node.js to run the service on: Ji Agent's own once
+// Find returns the Node.js to run the service on: Ji's own once
 // installed, else the system's when it is new enough, else ErrMissing.
 func Find(own Runtime) (string, error) {
 	if node := own.Node(); exists(node) {
@@ -143,7 +143,7 @@ func major(node string) int {
 func (rt Runtime) Install(ctx context.Context, progress func(done, total int64)) (string, error) {
 	sum, ok := rt.Release.Sums[platform()]
 	if !ok {
-		return "", fmt.Errorf("there is no Node.js for Ji Agent to install on %s", platform())
+		return "", fmt.Errorf("there is no Node.js for Ji to install on %s", platform())
 	}
 
 	if err := os.MkdirAll(rt.Dir, 0o755); err != nil {

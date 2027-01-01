@@ -18,7 +18,7 @@ func testOnboarding(node string) (*Onboarding, *[]string) {
 	var did []string
 	o := NewOnboarding(func(fn func()) { fn() })
 	o.async = func(fn func()) { fn() }
-	o.Version, o.Where = "v24.21.0", "~/Library/Application Support/Ji Agent/runtime"
+	o.Version, o.Where = "v24.21.0", "~/Library/Application Support/Ji/runtime"
 	o.Find = func() string { return node }
 	o.Install = func(_ context.Context, progress func(done, total int64)) (string, error) {
 		progress(50, 100)
@@ -55,7 +55,7 @@ func TestOnboardingInstallsNodeWhenThereIsNone(t *testing.T) {
 	o, did := testOnboarding("")
 	o.Begin()
 	tt := ui.NewTester(o.View, 1100, 700)
-	if !tt.HasText("Ji Agent needs Node.js") || len(*did) > 0 {
+	if !tt.HasText("Ji needs Node.js") || len(*did) > 0 {
 		t.Fatalf("shows %q, did %q: no Node.js asks before it installs one", tt.Texts(), *did)
 	}
 
@@ -121,7 +121,7 @@ func TestOnboardingCancelledGoesBack(t *testing.T) {
 	if err := tt.Click("Install Node.js"); err != nil {
 		t.Fatal(err)
 	}
-	if !tt.HasText("Ji Agent needs Node.js") || tt.HasText("Ji Agent could not start") ||
+	if !tt.HasText("Ji needs Node.js") || tt.HasText("Ji could not start") ||
 		len(*did) > 0 {
 		t.Errorf("shows %q, did %q: a cancelled install offers to install again", tt.Texts(), *did)
 	}

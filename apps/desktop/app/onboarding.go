@@ -1,7 +1,7 @@
 package app
 
 // The window until the agent's service runs: it looks for Node.js, which the
-// service runs on, offers to install Ji Agent's own when there is none new
+// service runs on, offers to install Ji's own when there is none new
 // enough, then starts the service. What fails says so, with a way to try
 // again, rather than the app quitting before it shows.
 
@@ -23,7 +23,7 @@ type Onboarding struct {
 	// Find returns the Node.js to run the service on, "" when there is none
 	// new enough.
 	Find func() string
-	// Install downloads Ji Agent's own Node.js, saying how much has come, and
+	// Install downloads Ji's own Node.js, saying how much has come, and
 	// returns its executable.
 	Install func(ctx context.Context, progress func(done, total int64)) (string, error)
 	// Start starts the service on node and returns its address.
@@ -168,10 +168,10 @@ func (o *Onboarding) View(c *ui.Context) {
 
 func (o *Onboarding) missing(c *ui.Context, p *components.Palette) {
 	why := fmt.Sprintf(
-		"The agent runs on Node.js %d or later, which this Mac does not have. Ji Agent can download a copy of its own, kept apart from any Node.js you install.",
+		"The agent runs on Node.js %d or later, which this Mac does not have. Ji can download a copy of its own, kept apart from any Node.js you install.",
 		nodejs.MinMajor,
 	)
-	components.EmptyHeader(c, icons.Download, "Ji Agent needs Node.js", why)
+	components.EmptyHeader(c, icons.Download, "Ji needs Node.js", why)
 
 	ui.Row(c).Gap(8).Children(func() {
 		if components.Button(c, "Install Node.js", components.ButtonStyle{Icon: icons.Download}).
@@ -244,7 +244,7 @@ func (o *Onboarding) downloading(c *ui.Context, p *components.Palette) {
 }
 
 func (o *Onboarding) failed(c *ui.Context) {
-	components.EmptyHeader(c, icons.TriangleAlert, "Ji Agent could not start", o.problem)
+	components.EmptyHeader(c, icons.TriangleAlert, "Ji could not start", o.problem)
 	if components.Button(c, "Try Again", components.ButtonStyle{Icon: icons.RefreshCw}).Clicked() {
 		o.retry()
 	}

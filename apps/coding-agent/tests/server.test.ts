@@ -320,6 +320,38 @@ describe('agent HTTP service', () => {
     expect(await missing.json()).toEqual({ error: `${join(root, 'gone.txt')} is not a file` })
   })
 
+  it('should show the model a picture as the client made it, and refuse what is none', async () => {
+    // Arrange
+    const seen: Message[] = []
+    const { url, root } = await serve([
+      request => {
+        seen.push(...request.messages)
+        return assistantMessage('seen')
+      },
+    ])
+    const { id } = await create(url)
+    const shot = join(root, 'shot.png')
+    writeFileSync(shot, 'a big picture')
+    const events = await subscribe(`${url}/api/sessions/${id}/events`)
+    // More than another request's body may hold
+    const small = { data: btoa('x'.repeat(1_500_000)), mimeType: 'image/png' }
+
+    // Act
+    await post(url, `/api/sessions/${id}/messages`, { text: '', files: [shot], images: { [shot]: small } })
+    await events.until(e => e.type === 'reply_end')
+    const refused = await fetch(`${url}/api/sessions/${id}/messages`, {
+      method: 'POST',
+      body: JSON.stringify({ text: '', files: [shot], images: { [shot]: { data: 'eA==', mimeType: 'text/html' } } }),
+    })
+
+    // Assert
+    expect(seen.at(-1)?.content).toEqual([
+      { type: 'text', text: `Attached files:\n${shot}` },
+      { type: 'image', ...small },
+    ])
+    expect(refused.status).toBe(400)
+  })
+
   it('should answer a bad request with a 4xx and its reason', async () => {
     // Arrange
     const { url } = await serve([])

@@ -8,7 +8,7 @@ async function repoWith(packageVersion: string, appVersion: string): Promise<str
   const root = await mkdtemp(join(tmpdir(), 'ji-desktop-'))
   await mkdir(join(root, 'apps', 'desktop'), { recursive: true })
   await writeFile(join(root, 'apps', 'desktop', 'package.json'), JSON.stringify({ version: packageVersion }))
-  await writeFile(join(root, 'apps', 'desktop', 'mygo.json'), JSON.stringify({ name: 'Ji Agent', version: appVersion }))
+  await writeFile(join(root, 'apps', 'desktop', 'mygo.json'), JSON.stringify({ name: 'Ji', version: appVersion }))
   return root
 }
 
@@ -20,7 +20,7 @@ describe('syncDesktop', () => {
     const root = await repoWith('0.2.0-alpha.1', '0.1.0')
     expect(await syncDesktop(root)).toEqual({ from: '0.1.0', to: '0.2.0' })
     const app = JSON.parse(await readFile(join(root, 'apps', 'desktop', 'mygo.json'), 'utf8'))
-    expect(app).toEqual({ name: 'Ji Agent', version: '0.2.0' })
+    expect(app).toEqual({ name: 'Ji', version: '0.2.0' })
   })
 
   it('leaves it alone before the first release, when it matches, and never moves it back', async () => {

@@ -79,6 +79,7 @@ func (a *App) composer(c *ui.Context, s agent.Session, view *sessionView, empty 
 					// Its commands are the service's, which has no session yet
 					placeholder = "Ask anything"
 				}
+				clipboard := c.Services()
 				// The menu's keys, Enter and Shift+Tab, before the text area takes
 				// them; Shift+Enter is left to it
 				area := ui.TextAreaBase(c.Key("draft"), &view.draft).
@@ -87,6 +88,7 @@ func (a *App) composer(c *ui.Context, s agent.Session, view *sessionView, empty 
 					Label("Message").
 					AutoFocus().
 					Padding(4, 4, 0).
+					OnPaste(func(text string) bool { return a.paste(view, clipboard, text) }).
 					HandleInput(func(ev ui.InputEvent) bool { return a.composerKey(s, view, ev) })
 				if view.refocus {
 					view.refocus = false
@@ -105,7 +107,7 @@ func (a *App) composer(c *ui.Context, s agent.Session, view *sessionView, empty 
 						}
 						if components.Button(c, "", attach).
 							Label("Attach files").
-							Tooltip("Attach files, or drop them here").
+							Tooltip("Attach files, or paste or drop them here").
 							Clicked() {
 							a.chooseFiles(view)
 						}

@@ -82,7 +82,7 @@ func (a *App) start(view *sessionView, text string) {
 			if command {
 				_, err = a.agent.Command(ctx, s.ID, text)
 			} else {
-				_, err = a.agent.Send(ctx, s.ID, text, pathsOf(attached))
+				_, err = a.agent.Send(ctx, s.ID, text, pathsOf(attached), imagesOf(attached))
 			}
 		}
 		a.update(func() {
@@ -234,6 +234,10 @@ func (a *App) send(view *sessionView) {
 	if !view.sendable() {
 		return
 	}
+	if view.pasting > 0 {
+		view.sendPasted = true
+		return
+	}
 	text := strings.TrimSpace(view.draft)
 	if strings.HasPrefix(text, "/") {
 		a.command(view, text)
@@ -248,7 +252,7 @@ func (a *App) send(view *sessionView) {
 	attached := view.files
 	view.files = nil
 	a.call(func(ctx context.Context) error {
-		_, err := a.agent.Send(ctx, view.id, text, pathsOf(attached))
+		_, err := a.agent.Send(ctx, view.id, text, pathsOf(attached), imagesOf(attached))
 		if err != nil {
 			a.update(func() { view.restoreMessage(text, attached) })
 		}

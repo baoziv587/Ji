@@ -50,6 +50,10 @@ type sessionView struct {
 	// another app are dragged over the session.
 	files    []attachment
 	dropping bool
+	// How many pictures pasted are still being written to files, and
+	// whether the message is to be sent once they are.
+	pasting    int
+	sendPasted bool
 	// The panel beside the conversation: a terminal, the diff.
 	panel panelState
 	// Of the draft: whether the service is making a session of it.
@@ -57,9 +61,9 @@ type sessionView struct {
 }
 
 // sendable is whether there is a message to send: text typed, or a file
-// attached.
+// attached or about to be.
 func (v *sessionView) sendable() bool {
-	return strings.TrimSpace(v.draft) != "" || len(v.files) > 0
+	return strings.TrimSpace(v.draft) != "" || len(v.files) > 0 || v.pasting > 0
 }
 
 // restore puts back what was typed and not sent, unless something else

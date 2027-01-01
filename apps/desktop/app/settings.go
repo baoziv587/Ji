@@ -622,7 +622,7 @@ func (a *App) providers(c *ui.Context) {
 	}
 	if len(detected) == 0 {
 		ui.Row(c).Padding(12, 16).Radius(t.Radius+2).Border(1, p.Border).Children(func() {
-			ui.Text(c, "None has a key yet: add one with Add provider, set its variable before starting Ji Agent, or log in below.").
+			ui.Text(c, "None has a key yet: add one with Add provider, set its variable before starting Ji, or log in below.").
 				TextColor(p.MutedForeground).
 				Shrink(1)
 		})
